@@ -5,11 +5,21 @@ import { MOCK_HOTELS } from "./mockData";
 /**
  * ── Google Sheets integration ─────────────────────────────────────────
  *
- * Expects a sheet with a header row and these columns (any order, matched
- * by header name, case-insensitive):
+ * Matches the real HotelPulse spreadsheet ("N8N Mock Data - Sheet1"),
+ * which has 5 columns and no target-revenue column:
  *
- *   Hotel Name | Hotel Name (Local) | Owner Email | Weekly Revenue |
- *   Weekly Bookings | Target Revenue
+ *   Hotel Name (local script) | Hotel Name (English) | Revenue | Order |
+ *   Boss / Owner Gmail
+ *
+ * Column matching is keyword-based and order-tolerant: it looks for
+ * "revenue", "order"/"booking", and "gmail"/"email" anywhere in the header
+ * row (case-insensitive substring match — handles the source sheet's
+ * "Boss Gmail" header). Whatever columns are left, in their original
+ * left-to-right order, are treated as [local name, English name] — which
+ * matches the real sheet's column order (Chinese name first, English name
+ * second). This means the parser works whether the header row is fully
+ * labeled, partially labeled, or uses a merged "brandname" header cell
+ * spanning both name columns, as it does in the real sheet.
  *
  * Auth: a Google Cloud service account with "Viewer" access to the sheet
  * (share the sheet with the service account's client_email).
@@ -18,12 +28,11 @@ import { MOCK_HOTELS } from "./mockData";
  *   GOOGLE_SHEETS_SPREADSHEET_ID
  *   GOOGLE_SERVICE_ACCOUNT_EMAIL
  *   GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY   (escaped \n is handled below)
- *   GOOGLE_SHEETS_RANGE                  (optional, default "Sheet1!A1:F")
+ *   GOOGLE_SHEETS_RANGE                  (optional, default "Sheet1!A1:E")
  *
  * If any required var is missing, this module transparently falls back to
- * the bundled mock dataset so the rest of the app keeps working in demo
- * mode — useful for local development and for reviewing this assignment
- * without provisioning real Google Cloud credentials.
+ * the bundled mock dataset (an exact copy of the real sheet) so the rest
+ * of the app keeps working in demo mode.
  */
 
 function isConfigured(): boolean {
@@ -34,53 +43,48 @@ function isConfigured(): boolean {
   );
 }
 
-function normalizeHeader(h: string): string {
-  return h.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+/**
+ * Finds the index of the first header cell containing any of the given
+ * keywords (case-insensitive substring match). Returns -1 if none match.
+ */
+function findColumn(headerRow: string[], keywords: string[]): number {
+  return headerRow.findIndex((h) => keywords.some((k) => h.includes(k)));
 }
-
-const HEADER_ALIASES: Record<string, string> = {
-  hotelname: "name",
-  hotel: "name",
-  name: "name",
-  hotelnamelocal: "nameLocal",
-  localname: "nameLocal",
-  ownerEmail: "ownerEmail",
-  owneremail: "ownerEmail",
-  email: "ownerEmail",
-  weeklyrevenue: "revenue",
-  revenue: "revenue",
-  weeklybookings: "bookings",
-  bookings: "bookings",
-  orders: "bookings",
-  targetrevenue: "targetRevenue",
-  target: "targetRevenue",
-};
 
 function parseRows(values: string[][]): RawHotelRow[] {
   if (!values || values.length < 2) return [];
-  const headerRow = values[0].map(normalizeHeader);
-  const fieldIndex: Record<string, number> = {};
-  headerRow.forEach((h, i) => {
-    const mapped = HEADER_ALIASES[h];
-    if (mapped) fieldIndex[mapped] = i;
-  });
+  const headerRow = values[0].map((h) => (h ?? "").trim().toLowerCase());
 
-  const rows = values.slice(1).filter((r) => r.length > 0 && r[fieldIndex["name"] ?? 0]);
+  const revenueIdx = findColumn(headerRow, ["revenue"]);
+  const bookingsIdx = findColumn(headerRow, ["order", "booking"]);
+  const emailIdx = findColumn(headerRow, ["gmail", "email"]);
+
+  const claimed = new Set([revenueIdx, bookingsIdx, emailIdx].filter((i) => i >= 0));
+  const nameIdxs = headerRow.map((_, i) => i).filter((i) => !claimed.has(i));
+  const localNameIdx = nameIdxs[0] ?? -1;
+  const nameIdx = nameIdxs[1] ?? nameIdxs[0] ?? -1;
+
+  const toNumber = (v: string | undefined) => {
+    const n = Number(String(v ?? "").replace(/[,$\s]/g, ""));
+    return Number.isFinite(n) ? n : 0;
+  };
+  const cell = (row: string[], idx: number) => (idx >= 0 ? (row[idx] ?? "").trim() : "");
+
+  const rows = values
+    .slice(1)
+    .filter((r) => r.length > 0 && (cell(r, nameIdx) || cell(r, localNameIdx)));
 
   return rows.map((r, i) => {
-    const get = (key: string) => (fieldIndex[key] !== undefined ? r[fieldIndex[key]] : "");
-    const toNumber = (v: string) => {
-      const n = Number(String(v).replace(/[,$\s]/g, ""));
-      return Number.isFinite(n) ? n : 0;
-    };
+    const englishName = cell(r, nameIdx);
+    const localName = cell(r, localNameIdx);
     return {
       id: String(i + 1),
-      name: get("name") || `Hotel ${i + 1}`,
-      nameLocal: get("nameLocal") || undefined,
-      ownerEmail: get("ownerEmail") || "unknown@example.com",
-      revenue: toNumber(get("revenue")),
-      bookings: toNumber(get("bookings")),
-      targetRevenue: toNumber(get("targetRevenue")),
+      name: englishName || localName || `Hotel ${i + 1}`,
+      // If only one name column was found, don't duplicate it as nameLocal.
+      nameLocal: nameIdx !== localNameIdx ? localName || undefined : undefined,
+      ownerEmail: cell(r, emailIdx) || "unknown@example.com",
+      revenue: toNumber(cell(r, revenueIdx)),
+      bookings: toNumber(cell(r, bookingsIdx)),
     };
   });
 }
@@ -103,7 +107,7 @@ export async function fetchHotelData(): Promise<{
     });
 
     const sheets = google.sheets({ version: "v4", auth });
-    const range = process.env.GOOGLE_SHEETS_RANGE || "Sheet1!A1:F";
+    const range = process.env.GOOGLE_SHEETS_RANGE || "Sheet1!A1:E";
 
     const res = await sheets.spreadsheets.values.get({
       spreadsheetId: process.env.GOOGLE_SHEETS_SPREADSHEET_ID,

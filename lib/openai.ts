@@ -67,7 +67,7 @@ HOTEL DATA (this week):
 - Name: ${hotel.name}${hotel.nameLocal ? ` (${hotel.nameLocal})` : ""}
 - Revenue: NT$${hotel.revenue.toLocaleString()}
 - Bookings: ${hotel.bookings}
-- Target Revenue: NT$${hotel.targetRevenue.toLocaleString()}
+- Weekly Benchmark (portfolio average revenue): NT$${hotel.targetRevenue.toLocaleString()}
 - Achievement Rate: ${hotel.achievementRate}%
 - Revenue per Booking: NT$${hotel.revenuePerBooking.toLocaleString()}
 - Revenue Rank: #${hotel.revenueRank}
@@ -119,8 +119,8 @@ function fallbackReport(hotel: HotelMetrics, stats: DashboardStats): AiReport {
     recommendations.push("Verify the listing is live, bookable, and priced competitively.");
     recommendations.push("Check calendar sync and availability settings for blocking errors.");
   } else if (hotel.tier === "excellent") {
-    executiveSummary = `${hotel.name} delivered an outstanding week with ${revFmt} in revenue (${hotel.achievementRate}% of target) and ${hotel.bookings} bookings, ranking #${hotel.revenueRank} on revenue across the portfolio.`;
-    strengths.push(`Revenue reached ${hotel.achievementRate}% of target, well above the portfolio average of ${stats.avgAchievementRate}%.`);
+    executiveSummary = `${hotel.name} delivered an outstanding week with ${revFmt} in revenue (${hotel.achievementRate}% of the portfolio average) and ${hotel.bookings} bookings, ranking #${hotel.revenueRank} on revenue across the portfolio.`;
+    strengths.push(`Revenue reached ${hotel.achievementRate}% of the portfolio average, well above the typical ${stats.avgAchievementRate}%.`);
     strengths.push(`Ranked #${hotel.revenueRank} on revenue and #${hotel.bookingRank} on bookings this week.`);
     strengths.push(`Revenue per booking of NT$${hotel.revenuePerBooking.toLocaleString()} indicates healthy pricing.`);
     risks.push("Sustained high demand can mask early signs of guest experience issues — monitor reviews closely.");
@@ -128,7 +128,7 @@ function fallbackReport(hotel: HotelMetrics, stats: DashboardStats): AiReport {
     recommendations.push("Test a premium room upsell at checkout to lift revenue per booking further.");
     recommendations.push("Document what's working this week to replicate it next month.");
   } else if (hotel.tier === "good") {
-    executiveSummary = `${hotel.name} posted a solid week — ${revFmt} in revenue (${hotel.achievementRate}% of target) across ${hotel.bookings} bookings — tracking close to the portfolio median.`;
+    executiveSummary = `${hotel.name} posted a solid week — ${revFmt} in revenue (${hotel.achievementRate}% of the portfolio average) across ${hotel.bookings} bookings — tracking close to the portfolio median.`;
     strengths.push(`Achievement rate of ${hotel.achievementRate}% is on pace with portfolio expectations.`);
     strengths.push(`${hotel.bookings} bookings keeps the property in the upper half of partner activity.`);
     risks.push(`Revenue per booking (NT$${hotel.revenuePerBooking.toLocaleString()}) has room to grow before hitting top-tier levels.`);
@@ -136,7 +136,7 @@ function fallbackReport(hotel: HotelMetrics, stats: DashboardStats): AiReport {
     recommendations.push("Refresh 3-5 listing photos this week — updated photos typically lift click-through.");
     recommendations.push("A/B test a small midweek discount to convert browsers into bookers.");
   } else if (hotel.tier === "needs_improvement") {
-    executiveSummary = `${hotel.name} is trending below the portfolio median this week, with ${revFmt} in revenue (${hotel.achievementRate}% of target) and ${hotel.bookings} bookings.`;
+    executiveSummary = `${hotel.name} is trending below the portfolio median this week, with ${revFmt} in revenue (${hotel.achievementRate}% of the portfolio average) and ${hotel.bookings} bookings.`;
     risks.push(`Achievement rate of ${hotel.achievementRate}% is below the portfolio average of ${stats.avgAchievementRate}%.`);
     risks.push(`Booking rank of #${hotel.bookingRank} suggests limited visibility or demand this week.`);
     recommendations.push("Refresh listing photos and description — properties that do this see meaningfully more clicks.");
@@ -144,8 +144,8 @@ function fallbackReport(hotel: HotelMetrics, stats: DashboardStats): AiReport {
     recommendations.push("Run a limited-time midweek discount to rebuild booking volume.");
     recommendations.push("Book a 15-minute strategy call with the partner success team.");
   } else {
-    executiveSummary = `${hotel.name} is in a critical state this week with ${revFmt} in revenue against a NT$${hotel.targetRevenue.toLocaleString()} target.`;
-    risks.push(`Revenue is at only ${hotel.achievementRate}% of target.`);
+    executiveSummary = `${hotel.name} is in a critical state this week with ${revFmt} in revenue against a portfolio average of NT$${hotel.targetRevenue.toLocaleString()}.`;
+    risks.push(`Revenue is at only ${hotel.achievementRate}% of the portfolio average.`);
     recommendations.push("Schedule an urgent strategy call with partner success.");
     recommendations.push("Audit pricing against comparable nearby properties.");
     recommendations.push("Confirm listing visibility and remove any availability blocks.");

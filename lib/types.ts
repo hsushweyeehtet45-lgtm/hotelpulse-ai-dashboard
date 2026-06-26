@@ -18,7 +18,14 @@ export type EmailStatus =
   | "sent"
   | "failed";
 
-/** One row as it comes back from Google Sheets (after parsing). */
+/**
+ * One row as it comes back from Google Sheets (after parsing).
+ * Matches the real HotelPulse spreadsheet columns: a local-language hotel
+ * name, an English hotel name, weekly revenue, weekly order count, and the
+ * owner's Gmail address. There is no "target revenue" column in the real
+ * sheet, so per-hotel targets are not part of the raw row — see
+ * `HotelMetrics.targetRevenue`, which is computed by the analytics engine.
+ */
 export interface RawHotelRow {
   id: string;
   name: string;
@@ -26,12 +33,17 @@ export interface RawHotelRow {
   ownerEmail: string;
   revenue: number;
   bookings: number;
-  targetRevenue: number;
 }
 
 /** A hotel row enriched with every calculated KPI. */
 export interface HotelMetrics extends RawHotelRow {
-  achievementRate: number; // % of target revenue achieved
+  /**
+   * Computed weekly benchmark (the average revenue across active hotels
+   * this week), used as the implicit "target" since the real sheet has no
+   * per-hotel target column. Same value for every hotel in a given week.
+   */
+  targetRevenue: number;
+  achievementRate: number; // % of the computed benchmark achieved
   revenueRank: number; // 1 = highest revenue
   bookingRank: number; // 1 = highest bookings
   revenuePerBooking: number;

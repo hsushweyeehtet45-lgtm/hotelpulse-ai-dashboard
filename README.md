@@ -50,7 +50,7 @@ Open [http://localhost:3000](http://localhost:3000).
 1. Create a Google Cloud project → enable the **Google Sheets API**.
 2. Create a **Service Account**, generate a JSON key.
 3. Share your spreadsheet with the service account's `client_email` (Viewer).
-4. Header row columns (any order): `Hotel Name | Hotel Name (Local) | Owner Email | Weekly Revenue | Weekly Bookings | Target Revenue`
+4. Matches the real HotelPulse sheet's 5 columns (order/header-text tolerant — matched by keyword): `Hotel Name (local) | Hotel Name (English) | Revenue | Order | Owner Gmail`. There's no target-revenue column; Achievement Rate is computed against the portfolio's average revenue each week instead.
 5. Set `GOOGLE_SHEETS_SPREADSHEET_ID`, `GOOGLE_SERVICE_ACCOUNT_EMAIL`, `GOOGLE_SERVICE_ACCOUNT_PRIVATE_KEY` in `.env.local`.
 
 ### OpenAI
@@ -97,7 +97,7 @@ store/useHotelStore.ts       Zustand store (shared client state)
 
 ## Analytics Logic (summary — full detail in `DESIGN.md`)
 
-- **Achievement Rate** = `revenue / targetRevenue × 100`
+- **Achievement Rate** = `revenue / portfolioAverageRevenue × 100` (the real sheet has no per-hotel target column, so the benchmark is the average revenue across active hotels that week)
 - **Revenue / Booking Rank** = position when sorted descending across all hotels
 - **Revenue per Booking** = `revenue / bookings`
 - **Health Score** (0-100) = `50% × achievement (capped 150%) + 25% × revenue (vs. week's best) + 25% × bookings (vs. week's best)`; forced to `0` for zero-activity hotels

@@ -14,6 +14,12 @@ export default function HotelsPage() {
     <>
       <Header title="Hotels" subtitle="Full KPI breakdown for every partner property" />
 
+      <p className="text-xs text-text-tertiary mb-4 -mt-2">
+        &ldquo;Portfolio Avg&rdquo; is this week&rsquo;s average revenue across active
+        hotels — used as the benchmark for Achievement Rate, since the source sheet has no
+        per-hotel target column.
+      </p>
+
       <div className="bg-surface border border-border-subtle rounded-lg overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse tabular-nums">
@@ -22,7 +28,7 @@ export default function HotelsPage() {
                 {[
                   "Hotel",
                   "Revenue",
-                  "Target",
+                  "Portfolio Avg",
                   "Achievement",
                   "Bookings",
                   "Rev / Booking",

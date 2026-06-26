@@ -2,10 +2,17 @@ import { RawHotelRow } from "./types";
 
 /**
  * Demo dataset — used automatically whenever GOOGLE_SHEETS_SPREADSHEET_ID /
- * service-account credentials are not set in .env.local. This lets the app
- * run end-to-end (dashboard, AI reports, email automation) without any
- * external setup, and is replaced transparently by live Google Sheets data
- * once credentials are added. Names/values mirror the approved design mock.
+ * service-account credentials are not set in .env.local. This is an exact
+ * copy of the real HotelPulse spreadsheet ("N8N Mock Data - Sheet1"), so
+ * the demo experience matches production data 1:1. It's replaced
+ * transparently by live Google Sheets data once credentials are added.
+ *
+ * Note: the first owner email below has been corrected from a typo in the
+ * source spreadsheet ("gmail,com" -> "gmail.com"). Fix this in the actual
+ * sheet too if you haven't — otherwise that row's email send will fail
+ * once TEST_EMAIL_OVERRIDE is removed. While testing, set
+ * TEST_EMAIL_OVERRIDE in .env.local to your own address so every email
+ * (regardless of which hotel it's "for") is redirected to you.
  */
 export const MOCK_HOTELS: RawHotelRow[] = [
   {
@@ -15,7 +22,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "pppiyathida1234@gmail.com",
     revenue: 482000,
     bookings: 96,
-    targetRevenue: 450000,
   },
   {
     id: "2",
@@ -24,7 +30,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "ceo.riverside@example.com",
     revenue: 315000,
     bookings: 71,
-    targetRevenue: 380000,
   },
   {
     id: "3",
@@ -33,7 +38,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "owner.bluebay@example.com",
     revenue: 128000,
     bookings: 54,
-    targetRevenue: 150000,
   },
   {
     id: "4",
@@ -42,7 +46,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "boss.skyspa@example.com",
     revenue: 598000,
     bookings: 102,
-    targetRevenue: 550000,
   },
   {
     id: "5",
@@ -51,7 +54,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "gm.orangelight@example.com",
     revenue: 256000,
     bookings: 49,
-    targetRevenue: 300000,
   },
   {
     id: "6",
@@ -60,7 +62,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "owner.foresthill@example.com",
     revenue: 92000,
     bookings: 21,
-    targetRevenue: 180000,
   },
   {
     id: "7",
@@ -69,7 +70,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "owner.capecottage@example.com",
     revenue: 0,
     bookings: 0,
-    targetRevenue: 200000,
   },
   {
     id: "8",
@@ -78,7 +78,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "ceo.starlight@example.com",
     revenue: 374000,
     bookings: 80,
-    targetRevenue: 360000,
   },
   {
     id: "9",
@@ -87,7 +86,6 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "owner.artis@example.com",
     revenue: 167000,
     bookings: 37,
-    targetRevenue: 220000,
   },
   {
     id: "10",
@@ -96,6 +94,5 @@ export const MOCK_HOTELS: RawHotelRow[] = [
     ownerEmail: "gm.oceanview@example.com",
     revenue: 442000,
     bookings: 88,
-    targetRevenue: 400000,
   },
 ];

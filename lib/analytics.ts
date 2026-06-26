@@ -7,10 +7,19 @@ import { DashboardStats, HotelMetrics, PerformanceTier, RawHotelRow } from "./ty
  * the same output, which is important since these numbers feed directly
  * into AI prompts and owner-facing emails.
  *
+ * The real HotelPulse spreadsheet has no per-hotel "target revenue"
+ * column — just hotel name, revenue, orders, and owner email. So
+ * Achievement Rate is computed against a benchmark this engine derives
+ * itself: the average revenue across active hotels that week. A hotel at
+ * exactly the portfolio average scores 100%; above/below moves
+ * proportionally. This benchmark is exposed as `targetRevenue` on each
+ * HotelMetrics row (same value for every hotel in a given week) so the UI
+ * and AI prompts have a concrete number to compare against.
+ *
  * KPIs calculated (per spec):
  *   - Revenue                  -> raw weekly revenue
  *   - Bookings                 -> raw weekly bookings
- *   - Achievement Rate         -> revenue / targetRevenue * 100
+ *   - Achievement Rate         -> revenue / portfolio-average-revenue * 100
  *   - Revenue Rank             -> 1 = highest revenue among active hotels
  *   - Booking Rank             -> 1 = highest bookings among active hotels
  *   - Revenue per Booking      -> revenue / bookings
@@ -74,6 +83,12 @@ export function calculateMetrics(rows: RawHotelRow[]): {
   const maxRevenue = revenues.length ? Math.max(...revenues) : 0;
   const maxBookings = bookingsArr.length ? Math.max(...bookingsArr) : 0;
 
+  // No per-hotel target column exists in the real sheet, so the weekly
+  // benchmark is the average revenue across active hotels. Every hotel is
+  // compared against this same number for Achievement Rate.
+  const benchmarkRevenue =
+    revenues.length > 0 ? Math.round(revenues.reduce((s, r) => s + r, 0) / revenues.length) : 0;
+
   // Ranks computed across ALL hotels, ordered desc, ties broken by id.
   const byRevenueDesc = [...rows].sort((a, b) => b.revenue - a.revenue);
   const byBookingsDesc = [...rows].sort((a, b) => b.bookings - a.bookings);
@@ -84,13 +99,14 @@ export function calculateMetrics(rows: RawHotelRow[]): {
 
   const hotels: HotelMetrics[] = rows.map((h) => {
     const achievementRate =
-      h.targetRevenue > 0 ? Math.round((h.revenue / h.targetRevenue) * 1000) / 10 : 0;
+      benchmarkRevenue > 0 ? Math.round((h.revenue / benchmarkRevenue) * 1000) / 10 : 0;
     const revenuePerBooking = h.bookings > 0 ? Math.round(h.revenue / h.bookings) : 0;
     const healthScore = scoreHealth(achievementRate, h.revenue, h.bookings, maxRevenue, maxBookings);
     const tier = tierFromScore(healthScore, h.revenue, h.bookings);
 
     return {
       ...h,
+      targetRevenue: benchmarkRevenue,
       achievementRate,
       revenuePerBooking,
       healthScore,

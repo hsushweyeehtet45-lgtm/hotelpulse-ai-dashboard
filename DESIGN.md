@@ -54,12 +54,17 @@ All KPI math lives in one pure function, `calculateMetrics()` in
 isolation from the UI or the AI layer.
 
 - **Revenue / Bookings** — taken directly from the sheet row.
-- **Achievement Rate** — `revenue ÷ targetRevenue × 100`, rounded to one
+- **Achievement Rate** — `revenue ÷ weeklyBenchmark × 100`, rounded to one
   decimal. This was the one KPI the spec named without defining a formula,
-  so a `Target Revenue` column was added to the data model — it's the most
-  natural way to express "performing well vs. needing improvement" for a
-  partner-facing report, and it's what the AI prompt and the owner email
-  both lean on most heavily.
+  and the real spreadsheet (confirmed once the actual data was shared) has
+  no target-revenue column at all — just hotel name, revenue, orders, and
+  owner email. Rather than inventing a column that doesn't exist in the
+  source of truth, the engine computes its own weekly benchmark: the
+  average revenue across active hotels that week. A hotel exactly at the
+  portfolio average scores 100%; this is exposed on each `HotelMetrics` row
+  as `targetRevenue` (same value for every hotel in a given week) so the UI
+  and AI prompt have a concrete number to compare against without needing
+  any manual target-setting in the sheet.
 - **Revenue Rank / Booking Rank** — hotels sorted descending on each metric
   across the *entire* portfolio (not just active ones), so a zero-activity
   hotel still gets a (last-place) rank rather than disappearing from the
@@ -68,8 +73,9 @@ isolation from the UI or the AI layer.
   health independent of volume.
 - **Health Score (0–100)** — a single number the dashboard can render as a
   ring and sort/filter on, blended as:
-  - 50% — achievement rate, capped at 150% of target (so one hotel blowing
-    past target 3x doesn't make every other hotel's score meaningless)
+  - 50% — achievement rate, capped at 150% of the benchmark (so one hotel
+    running 3x the portfolio average doesn't make every other hotel's
+    score meaningless)
   - 25% — revenue, scaled against this week's best performer
   - 25% — bookings, scaled against this week's best performer
   - A hotel with **zero revenue and zero bookings** scores exactly `0` —
