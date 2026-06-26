@@ -39,7 +39,7 @@ export default function Header({
   return (
     <div className="mb-8 flex items-start justify-between gap-6 flex-wrap">
       <div>
-        <h1 className="text-[26px] font-bold tracking-tight">{title}</h1>
+        <h1 className="text-[21px] sm:text-[26px] font-bold tracking-tight">{title}</h1>
         <p className="text-text-secondary mt-1">{subtitle}</p>
         <div className="inline-flex items-center gap-1.5 bg-accent-light text-accent text-xs font-semibold px-2.5 py-1 rounded-full mt-2.5">
           <CalendarDays className="w-3 h-3" strokeWidth={2.5} />

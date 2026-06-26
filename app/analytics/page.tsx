@@ -31,7 +31,7 @@ export default function AnalyticsPage() {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6 items-start">
         <div className="bg-surface border border-border-subtle rounded-lg p-5">
           <h3 className="text-sm font-semibold mb-4">Revenue by Hotel</h3>
           <RevenueChart hotels={hotels} />

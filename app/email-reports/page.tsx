@@ -41,7 +41,7 @@ export default function EmailReportsPage() {
             <div key={hotel.id} className="bg-surface border border-border-subtle rounded-lg overflow-hidden">
               <button
                 onClick={() => setExpanded(isOpen ? null : hotel.id)}
-                className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-[#f8f9fb] transition-colors duration-150"
+                className="w-full flex items-center justify-between gap-3 px-5 py-4 text-left hover:bg-[#f8f9fb] transition-colors duration-150 flex-wrap sm:flex-nowrap"
               >
                 <div className="flex items-center gap-3">
                   <div>
