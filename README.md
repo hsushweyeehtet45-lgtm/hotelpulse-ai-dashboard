@@ -36,6 +36,8 @@ for each integration.
 
 ## Getting Started
 
+Requires **Node.js 22 or 24** (Active/Maintenance LTS as of mid-2026). Check with `node -v`; grab the latest LTS from [nodejs.org](https://nodejs.org) if needed.
+
 ```bash
 npm install
 cp .env.example .env.local   # fill in whichever integrations you have
