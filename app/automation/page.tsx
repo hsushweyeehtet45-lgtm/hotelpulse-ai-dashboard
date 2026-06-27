@@ -36,7 +36,7 @@ export default function AutomationPage() {
 
       <div className="bg-surface border border-border-subtle rounded-lg p-6 mb-8">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="text-sm font-semibold">Weekly Report Pipeline</h3>
+          <h3 className="text-sm font-semibold">Weekly AI Report Pipeline</h3>
           <button
             onClick={runFullPipeline}
             disabled={running || hotels.length === 0}
