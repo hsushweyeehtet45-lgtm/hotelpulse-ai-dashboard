@@ -28,11 +28,6 @@ functional with **no API keys at all**:
 | OpenAI           | Uses a deterministic template report generator           |
 | Resend / SMTP    | Simulates the send (logs to console) after a short delay |
 
-This means you can `npm install && npm run dev` right now and exercise the
-entire pipeline — dashboard, AI report generation, email send/sent states —
-before connecting any real services. The Settings page shows live status
-for each integration.
-
 ## Getting Started
 
 Requires **Node.js 22 or 24** (Active/Maintenance LTS as of mid-2026). Check with `node -v`; grab the latest LTS from [nodejs.org](https://nodejs.org) if needed.
