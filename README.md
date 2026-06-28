@@ -64,7 +64,7 @@ Pick one:
 - **Resend** (recommended): set `RESEND_API_KEY` and `EMAIL_FROM`.
 - **SMTP**: set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM`.
 
-For testing, set `TEST_EMAIL_OVERRIDE` to your own address — every email,
+For testing,I set `TEST_EMAIL_OVERRIDE` to my own address — every email,
 regardless of which hotel it's "for", is redirected there instead of the
 hotel's real owner email.
 
@@ -110,11 +110,6 @@ store/useHotelStore.ts       Zustand store (shared client state)
 Each hotel row tracks its own state independently; "Send All Reports" runs
 generation for anything not yet generated, then sends everything in sequence.
 
-## Deployment
-
-Works out of the box on **Vercel** or **Netlify** — push to GitHub, import
-the repo, add the same environment variables from `.env.local` to the
-project's environment settings, and deploy. No build configuration needed.
 
 ## Design Write-Up
 
