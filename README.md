@@ -1,12 +1,11 @@
 # HotelPulse AI
 
+Live Demo at https://hotelpulse-ai-dashboard.vercel.app/
+
 **Hotel Performance Intelligence Platform** — pulls weekly hotel performance
 from Google Sheets, calculates KPIs, scores and tiers every property,
 generates AI-written executive reports with GPT-4o-mini, and automates
 personalized owner emails — all from one Next.js dashboard.
-
-> Built to the spec in `HotelPulse_AI.pdf`, with the visual design rebuilt
-> faithfully from `hotelpulse-dashboard.html` as real React components.
 
 ## Tech Stack
 
